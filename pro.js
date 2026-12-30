@@ -33,7 +33,7 @@ drawGauge=function(){
  if(key===gkey&&cv.width===w)return;gkey=key;
  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
  var g=cv.getContext('2d'),t=THEMES[S.theme]||THEMES.gold,ac=t[3],fg=t[5],mu=S.theme==='light'?'#4a5b78':'rgba(255,255,255,.55)';
- var col=S.limit&&real>S.limit?'#ff4d61':ac,r=Math.min(w*.43,h*.41),cx=w/2,cy=h*.47,a0=Math.PI*.75,span=Math.PI*1.5,f=Math.min(v/220,1),an=a0+span*f,i,a;
+ var col=S.limit&&real>S.limit?'#ff4d61':ac,r=Math.min(w*.43,h*.37),cx=w/2,cy=h*.43,a0=Math.PI*.75,span=Math.PI*1.5,f=Math.min(v/220,1),an=a0+span*f,i,a;
  g.clearRect(0,0,w,h);g.textAlign='center';g.textBaseline='middle';
  function txt(s,x,y,size,c,glow){g.fillStyle=c;g.font='bold '+Math.round(size)+'px Roboto,Tahoma';g.shadowColor=col;g.shadowBlur=glow||0;g.fillText(s,x,y);g.shadowBlur=0}
  function arc(rad,from,to,c,lw,glow){g.beginPath();g.arc(cx,cy,rad,from,to);g.strokeStyle=c;g.lineWidth=lw;g.shadowColor=col;g.shadowBlur=glow||0;g.stroke();g.shadowBlur=0}

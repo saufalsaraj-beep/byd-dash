@@ -153,10 +153,18 @@ function onPos(p){
  pos=now;last=now;lastFix=Date.now();gps='دقة الموقع '+Math.round(c.accuracy)+' م';
  if(first){if($('map').src)centerMap();weather()}
 }
+var watch=null,perm='';
 function startGps(){
  if(!navigator.geolocation){gps='المتصفح ما يدعم الموقع';return}
- navigator.geolocation.watchPosition(onPos,function(e){speed=0;gps=e.code===1?'الموقع مرفوض، اسمح بيه من المتصفح':'ماكو إشارة GPS'},{enableHighAccuracy:true,maximumAge:1000,timeout:15000});
+ function fail(e){speed=0;gps=(e.code===1?'الموقع مرفوض من المتصفح':e.code===3?'انتهت مهلة الـ GPS':'المتصفح ما يگدر يحدد الموقع')+' (رمز '+e.code+')'+perm}
+ if(watch!==null)navigator.geolocation.clearWatch(watch);
+ gps='ننتظر الـ GPS';
+ watch=navigator.geolocation.watchPosition(onPos,fail,{enableHighAccuracy:true,maximumAge:1000,timeout:15000});
+ navigator.geolocation.getCurrentPosition(onPos,function(){},{enableHighAccuracy:false,maximumAge:600000,timeout:30000});
+ if(navigator.permissions)navigator.permissions.query({name:'geolocation'}).then(function(r){perm=' · الإذن: '+({granted:'مسموح',denied:'مرفوض',prompt:'ما انسأل'}[r.state]||r.state)},function(){});
+ setTimeout(function(){if(!lastFix&&gps==='ننتظر الـ GPS')gps='المتصفح ما رد'+perm+' · المس العداد'},20000);
 }
+$('b_speed').onclick=function(){if(!lastFix||Date.now()-lastFix>8000){startGps();toast('نحاول نشغل الـ GPS، إذا طلع سؤال اضغط سماح')}};
 function drawGauge(){
  var cv=$('gauge'),w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}

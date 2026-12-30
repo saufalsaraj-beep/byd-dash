@@ -45,6 +45,7 @@ input,select{background:var(--bg2);border:1px solid var(--line);border-radius:.8
 #box h3{margin:.4rem 0 .8rem}
 #toast{position:fixed;bottom:6rem;left:50%;transform:translateX(-50%);background:var(--ac);color:#04121f;font-weight:bold;padding:.8rem 1.4rem;border-radius:2rem;display:none;z-index:10;max-width:90%}
 </style>
+<link rel="stylesheet" href="pro.css?v=2">
 </head>
 <body>
 <canvas id="sky"></canvas>
@@ -323,5 +324,6 @@ window.onresize=resize;
 applyTheme();resize();layout();clock();prayers();fuel();remind();links();startGps();weather();alerts();
 setInterval(clock,1000);setInterval(prayers,20000);setInterval(weather,900000);
 </script>
+<script src="pro.js?v=2"></script>
 </body>
 </html>

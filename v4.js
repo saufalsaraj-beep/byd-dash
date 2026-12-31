@@ -55,7 +55,7 @@ document.addEventListener('click',function(e){if(auto){snooze=Date.now()+20000;e
 
 var tr=null,trStop=0,trPrev=trip,shown=0;
 function summary(t){
- var min=Math.max(1,Math.round((t.end-t.start)/60000)),avg=t.moving>0?t.dist/t.moving*3600+(+S.corr||0):0;
+ var min=Math.max(1,Math.round((t.end-t.start)/60000)),avg=t.moving>0?t.dist/t.moving*3.6+(+S.corr||0):0;
  modal('<h3>ملخص الرحلة</h3><div class="stats"><div>المسافة<b>'+(t.dist/1000).toFixed(1)+'</b>كم</div><div>الوقت<b>'+min+'</b>دقيقة</div></div><div class="stats"><div>معدل السرعة<b>'+Math.round(avg)+'</b>كم/س</div><div>أعلى سرعة<b>'+Math.round(t.max)+'</b>كم/س</div></div><button class="pri" id="tok">تمام</button>');
  $('tok').onclick=closeModal;t.seen=1;save();
 }

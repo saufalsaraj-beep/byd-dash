@@ -1,6 +1,16 @@
 'use strict';
 UIS.cluster='عدادات رقمية';
 var PAINT={white:['أبيض ثلجي','#ffffff','#e6ecf4','#8994a6','#1c2533'],black:['أسود','#4a4f5a','#15181e','#05070a','#e8eef8'],grey:['رمادي','#aab2bd','#6c7480','#333944','#ffffff'],blue:['رمادي مزرق','#b9d3e0','#6f96ab','#35505f','#ffffff']};
+var SEAL_URL='https://www.byd.com/material/byd-site/eu/hybrid-cars/byd-seal-5-dm-i/xl/byd-seal-5-dm-i-exterior-03-xl.webp';
+var SEAL_PTS=[248,436,300,428,400,424,480,423,560,424,660,429,712,438,728,462,748,500,768,545,785,578,798,592,820,579,845,583,853,598,851,615,840,622,831,620,845,645,858,668,868,700,874,735,877,790,878,850,874,900,870,940,870,975,868,1040,864,1072,850,1084,790,1086,770,1074,764,1040,762,1000,720,1002,690,1000,674,995,672,976,628,975,620,988,330,988,320,976,240,976,236,996,215,1000,183,1000,180,1048,170,1076,150,1082,90,1080,74,1064,69,1010,68,940,63,880,62,800,65,735,72,695,82,668,95,645,108,622,96,616,91,600,96,590,120,579,145,578,144,590,160,560,180,520,205,475,228,446];
+var seal=null,sealImg=new Image();
+sealImg.onload=function(){
+ var c=document.createElement('canvas');c.width=816;c.height=664;var x=c.getContext('2d');
+ x.translate(-62,-423);x.beginPath();x.moveTo(SEAL_PTS[0],SEAL_PTS[1]);for(var i=2;i<SEAL_PTS.length;i+=2)x.lineTo(SEAL_PTS[i],SEAL_PTS[i+1]);x.closePath();x.clip();
+ x.drawImage(sealImg,0,0,960,1280);seal=c;
+};
+sealImg.referrerPolicy='no-referrer';
+sealImg.src=SEAL_URL;
 var cw=document.createElement('canvas');cw.id='cluster';
 cw.style.cssText='position:absolute;top:0;left:0;width:100%;height:100%;display:none;border-radius:1.8rem;background:#02050c;direction:ltr';
 $('stage').appendChild(cw);
@@ -51,6 +61,15 @@ function frame(now){
  path([590,175,390,590],'rgba(90,180,255,.55)',3);path([690,175,890,590],'rgba(90,180,255,.55)',3);
  for(i=0;i<7;i++){var f=(i+road)/7,f2=Math.min(f+.055,1),y1=175+415*f*f,y2=175+415*f2*f2;
   [-1,1].forEach(function(s){path([640+s*(18+74*f*f),y1,640+s*(18+74*f2*f2),y2],'rgba(160,215,255,'+(.15+.6*f)+')',2+4*f)})}
+ if(seal){
+  var br=acc<-4,by=real>1?Math.sin(now/90)*1.2:0;
+  var sg5=g.createRadialGradient(640,505,10,640,505,200);sg5.addColorStop(0,'rgba(60,170,255,.45)');sg5.addColorStop(1,'rgba(60,170,255,0)');g.fillStyle=sg5;g.fillRect(430,305,420,250);
+  g.fillStyle='rgba(0,0,0,.55)';if(g.ellipse){g.beginPath();g.ellipse(640,521,170,13,0,0,7);g.fill()}
+  g.drawImage(seal,475,253.5+by,330,268.5);
+  g.globalCompositeOperation='lighter';
+  [526,754].forEach(function(lx){var rg=g.createRadialGradient(lx,357+by,2,lx,357+by,br?60:30);rg.addColorStop(0,br?'rgba(255,40,60,.9)':'rgba(255,40,60,.3)');rg.addColorStop(1,'rgba(255,40,60,0)');g.fillStyle=rg;g.fillRect(lx-60,297+by,120,120)});
+  g.globalCompositeOperation='source-over';
+ }else{
  /* BYD Seal 05, rear view */
  var P=PAINT[S.paint]||PAINT.white,brake=acc<-4,bob=real>1?Math.sin(now/90)*1.2:0;
  var glow=g.createRadialGradient(640,470,20,640,470,230);glow.addColorStop(0,'rgba(60,170,255,.4)');glow.addColorStop(1,'rgba(60,170,255,0)');g.fillStyle=glow;g.fillRect(410,300,460,300);
@@ -82,6 +101,7 @@ function frame(now){
  path([560,490,720,490],'rgba(160,190,230,.5)',3);
  g.fillStyle='#8d1b2a';g.fillRect(528,481,26,5);g.fillRect(726,481,26,5);
  g.restore();
+ }
  /* dials */
  function dial(cx,val,color){
   var cy=345,r=188,a0=Math.PI*.75,span=Math.PI*1.5;

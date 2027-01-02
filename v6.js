@@ -198,6 +198,16 @@ function draw6(now){
  }
  function dashes(y0,y1,c){for(var j=0;j<7;j++){var p=(j+roadP)/7,p2=Math.min(1,p+.07),a=y0+(y1-y0)*p*p,b=y0+(y1-y0)*p2*p2;g.globalAlpha=.15+.75*p;line6(g,[640,a,640,b],c,1+5*p)}g.globalAlpha=1}
  function car(n,cx,bottom,w){var c=carImg(n);if(c)g.drawImage(c,cx-w/2,bottom-w*650/920,w,w*650/920)}
+ /* rings under the car move only while driving; ringA eases between still (0) and moving (1) */
+ /* low: opacity of the front part, where the prayer time is written over the rings */
+ function rings(rgb,low){
+  function ink(a){return lin6(g,0,120,0,195,[0,'rgba('+rgb+','+a.toFixed(3)+')',1,'rgba('+rgb+','+(a*low).toFixed(3)+')'])}
+  var j,p,go=!off&&v>=1;ringA=Math.max(0,Math.min(1,ringA+(go?dt:-dt)/1.2));if(ringA)ringT+=dt;
+  g.save();g.translate(640,560);g.scale(1,.3);arc6(g,0,0,206+4*ringA*Math.sin(ringT/.9),0,7,ink(.9),4);
+  if(ringA<1)arc6(g,0,0,232,0,7,ink(.35*(1-ringA)),3);
+  if(ringA)for(j=0;j<2;j++){p=(ringT/5+j/2)%1;arc6(g,0,0,208+62*p,0,7,ink(.55*ringA*Math.min(1,p*6)*(1-p)),3)}
+  g.restore();
+ }
 
  var d=new Date(),clock6=((d.getHours()%12)||12)+':'+pad(d.getMinutes()),date6=d.toLocaleDateString('ar-IQ',{weekday:'long',day:'numeric',month:'long'}),wx6=wx.temp===null?'':wx.temp+'°';
 
@@ -205,7 +215,7 @@ function draw6(now){
   gears(532,34,72,21);
   dashes(270,585,'#fff');
   g.globalAlpha=off?.3:.55+.45*Math.sin(now/420);fill6(g,[640,316,676,344,640,334,604,344],lin6(g,0,316,0,344,[0,'#fff0cf',1,'#c98d3a']));g.globalAlpha=1;
-  car('night',640,598,372);
+  rings('233,194,122',.15);car('night',640,598,372);
   t6(g,shown,640,160,122,over?red:lin6(g,0,100,0,215,[0,'#ffffff',.5,'#d5d6da',.56,'#8e9097',1,'#f1f1f4']),NF);
   t6(g,'km/h',640,240,17,t.mu,NF);
   t6(g,'السرعة آخر دقيقتين',330,118,20,t.mu,AR,'right');graph(80,140,250,66,t.ac,'233,194,122');
@@ -230,13 +240,7 @@ function draw6(now){
   gears(160,540,46,25);
   if(ev)for(i=0;i<18;i++){g.fillStyle=ev&&i<Math.round(ev.pct*18)?(ev.pct<.2?red:'#e2c48d'):'rgba(255,255,255,.13)';g.beginPath();g.arc(965+i*10.5,540,3.4,0,7);g.fill()}
  }else if(name==='day'){
-  dashes(290,570,'#57c8f7');
-  /* rings under the car move only while driving; ringA eases between still (0) and moving (1) */
-  var go=!off&&v>=1;ringA=Math.max(0,Math.min(1,ringA+(go?dt:-dt)/1.2));if(ringA)ringT+=dt;
-  g.save();g.translate(640,560);g.scale(1,.3);arc6(g,0,0,206+4*ringA*Math.sin(ringT/.9),0,7,'rgba(255,255,255,.9)',4);
-  if(ringA<1)arc6(g,0,0,232,0,7,'rgba(255,255,255,'+(.35*(1-ringA)).toFixed(3)+')',3);
-  if(ringA)for(i=0;i<2;i++){n=(ringT/5+i/2)%1;arc6(g,0,0,208+62*n,0,7,'rgba(255,255,255,'+(.55*ringA*Math.min(1,n*6)*(1-n)).toFixed(3)+')',3)}g.restore();
-  car('day',640,594,372);
+  dashes(290,570,'#57c8f7');rings('255,255,255',1);car('day',640,594,372);
   g.shadowColor='rgba(8,35,80,.45)';g.shadowBlur=16*k;t6(g,shown,215,236,168,over?'#ff3348':'#fff',NF);g.shadowBlur=0;
   t6(g,'km/h',215,330,24,t.mu,NF);
   row(80,350,412,'الرحلة',km,'كم');row(80,350,464,'أعلى سرعة',top6,'كم/س');row(80,350,516,'حد التنبيه',S.limit||'--',S.limit?'كم/س':'');

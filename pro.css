@@ -1,11 +1,7 @@
 
 body{font-family:Roboto,Tahoma,Arial,sans-serif}
 body:after{content:"";position:fixed;top:0;left:0;right:0;height:42%;pointer-events:none;background:linear-gradient(rgba(255,255,255,.07),rgba(255,255,255,0));z-index:1}
-#top,#stage,#dock{z-index:2}
-#top{top:.4rem;left:.5rem;right:.5rem;height:4rem;border-radius:1.4rem;background:linear-gradient(rgba(255,255,255,.14),rgba(255,255,255,.03) 50%,rgba(0,0,0,.25));border:1px solid rgba(255,255,255,.14);box-shadow:0 .5rem 1.4rem rgba(0,0,0,.45);animation:down .7s ease both}
-#tClock{color:var(--ac);text-shadow:0 0 1rem var(--ac);letter-spacing:.05em}
-#tPray{padding:.35rem 1rem;border-radius:2rem;border:1px solid var(--ac);box-shadow:0 0 .8rem -.2rem var(--ac)}
-#stage{top:4.9rem;bottom:5.6rem}
+#stage{z-index:2}
 .w{border-radius:1.8rem;border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 3rem rgba(0,0,0,.35),0 .8rem 2rem rgba(0,0,0,.5);animation:rise .55s cubic-bezier(.2,.9,.3,1.2) both}
 .w:before{content:"";position:absolute;top:0;left:0;right:0;height:38%;pointer-events:none;background:linear-gradient(rgba(255,255,255,.11),rgba(255,255,255,0));border-radius:1.8rem 1.8rem 50% 50%/1.8rem 1.8rem 14% 14%}
 .w:after{content:"";position:absolute;top:0;bottom:0;width:30%;left:-60%;pointer-events:none;background:linear-gradient(100deg,transparent,rgba(255,255,255,.09),transparent);animation:sheen 9s ease-in-out infinite}
@@ -14,13 +10,8 @@ body:after{content:"";position:fixed;top:0;left:0;right:0;height:42%;pointer-eve
 button,.tile{background:linear-gradient(rgba(255,255,255,.2),rgba(255,255,255,.06) 49%,rgba(255,255,255,.02) 50%,rgba(255,255,255,.08));border:1px solid rgba(255,255,255,.16);box-shadow:0 .25rem .7rem rgba(0,0,0,.35);transition:transform .15s}
 button:active,.tile:active{transform:scale(.93)}
 button.on,button.pri{background:var(--ac);background-image:linear-gradient(rgba(255,255,255,.65),rgba(255,255,255,.15) 49%,rgba(0,0,0,.06) 50%,rgba(255,255,255,.2));box-shadow:0 0 1.2rem -.1rem var(--ac)}
-#dock{height:5.4rem;padding:.4rem .6rem .5rem;animation:up .7s ease both}
-#dock button{display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:1.3rem;font-size:.95rem}
-#dock svg{width:1.7rem;height:1.7rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-bottom:.15rem}
 .item{background:linear-gradient(rgba(255,255,255,.13),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.1);animation:rise .4s ease both}
 .item.next{background:var(--ac);background-image:linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,.05));animation:pulse 2s ease-in-out infinite}
-.big{color:var(--fg);text-shadow:0 0 2rem var(--ac)}
-#map{border-radius:0 0 1.8rem 1.8rem}
 #box{border:1px solid rgba(255,255,255,.18);box-shadow:0 1rem 3rem rgba(0,0,0,.7);animation:rise .35s ease both}
 #toast{z-index:12;box-shadow:0 0 1.6rem var(--ac)}
 #dim{position:fixed;top:0;left:0;right:0;bottom:0;background:#000;opacity:0;pointer-events:none;z-index:11;transition:opacity 2s}
@@ -28,7 +19,5 @@ button.on,button.pri{background:var(--ac);background-image:linear-gradient(rgba(
 .stats>div{flex:1;margin:0 .25rem;padding:.7rem .3rem;text-align:center;border-radius:1rem;border:1px solid var(--ac);box-shadow:inset 0 0 1.2rem -.5rem var(--ac)}
 .stats b{display:block;font-size:1.5rem}
 @keyframes rise{from{opacity:0;transform:translateY(1.2rem) scale(.97)}to{opacity:1;transform:none}}
-@keyframes down{from{opacity:0;transform:translateY(-4rem)}to{opacity:1;transform:none}}
-@keyframes up{from{opacity:0;transform:translateY(5rem)}to{opacity:1;transform:none}}
 @keyframes sheen{0%,60%{left:-60%}100%{left:140%}}
 @keyframes pulse{50%{box-shadow:0 0 1.4rem var(--ac)}}

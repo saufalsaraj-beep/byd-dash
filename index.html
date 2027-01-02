@@ -14,21 +14,14 @@ button,input,select{font:inherit;color:inherit}
 button{background:var(--line);border:0;border-radius:.9rem;padding:.7rem 1.1rem;min-height:3.2rem;cursor:pointer}
 button.on,button.pri{background:var(--ac);color:#04121f;font-weight:bold}
 input,select{background:var(--bg2);border:1px solid var(--line);border-radius:.8rem;padding:.6rem .8rem;min-height:3.2rem;width:100%}
-#top{position:absolute;top:0;left:0;right:0;height:4.6rem;display:flex;align-items:center;justify-content:space-between;padding:0 1rem}
-#top>div{display:flex;align-items:center}
-#top span{margin-left:1.2rem;white-space:nowrap}
-#tClock{font-size:2.2rem;font-weight:bold}
-#top button{margin-right:.6rem}
-#dock{position:absolute;bottom:0;left:0;right:0;height:5rem;display:flex;padding:.5rem}
-#dock button{flex:1;margin:0 .25rem;padding:.3rem;min-width:0}
-#stage{position:absolute;top:4.6rem;bottom:5rem;left:.5rem;right:.5rem}
+#top{display:none}
+#stage{position:absolute;top:.5rem;bottom:.5rem;left:.5rem;right:.5rem}
 .w{position:absolute;top:0;bottom:0;background:var(--card);border:1px solid var(--line);border-radius:1.4rem;overflow:hidden;display:none;flex-direction:column}
 .hd{display:flex;justify-content:space-between;align-items:center;padding:.4rem .9rem;flex:none}
 .hd b{font-size:1.2rem;color:var(--ac)}
-.hd button{min-height:2.6rem;padding:.3rem .9rem}
+.hd button{min-width:7rem;min-height:3.4rem;padding:.3rem .9rem}
 .bd{flex:1;min-height:0;overflow:auto;padding:.5rem 1rem 1rem;-webkit-overflow-scrolling:touch}
 .center{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;height:100%}
-.big{font-size:6.5rem;font-weight:bold;direction:ltr;line-height:1.1}
 .mut{color:var(--mut)}
 .row{display:flex;align-items:center;margin-bottom:.6rem}
 .row>*{margin-left:.5rem}
@@ -38,34 +31,29 @@ input,select{background:var(--bg2);border:1px solid var(--line);border-radius:.8
 .item.late{border:2px solid var(--bad)}
 .tiles{display:flex;flex-wrap:wrap}
 .tile{display:block;width:47%;margin:1.5%;padding:1.4rem .5rem;text-align:center;border-radius:1.2rem;background:var(--line);color:var(--fg);text-decoration:none;font-size:1.3rem}
-#map{width:100%;height:100%;border:0;display:block;background:#dfe6ea}
-#gauge{width:100%;height:100%;display:block}
 #modal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;z-index:9}
 #box{background:var(--bg2);border-radius:1.4rem;padding:1.2rem;width:90%;max-width:40rem;max-height:90%;overflow:auto}
 #box h3{margin:.4rem 0 .8rem}
 #toast{position:fixed;bottom:6rem;left:50%;transform:translateX(-50%);background:var(--ac);color:#04121f;font-weight:bold;padding:.8rem 1.4rem;border-radius:2rem;display:none;z-index:10;max-width:90%}
 </style>
-<link rel="stylesheet" href="pro.css?v=2">
-<link rel="stylesheet" href="v3.css?v=3">
-<link rel="stylesheet" href="v4.css?v=4">
+<link rel="stylesheet" href="pro.css?v=3">
 </head>
 <body>
 <canvas id="sky"></canvas>
 <div id="top">
  <div><span id="tClock"></span><span id="tDate" class="mut"></span></div>
  <div><span id="tWx"></span><span id="tPray"></span></div>
- <div><button id="bSplit">قسمة</button><button id="bFull">ملء الشاشة</button><button id="bSet">الإعدادات</button></div>
+ <div><button id="bFull">ملء الشاشة</button><button id="bSet">الإعدادات</button></div>
 </div>
 <div id="stage"></div>
-<div id="dock"></div>
 <div id="modal"><div id="box"></div></div>
 <div id="toast"></div>
 <script>
 'use strict';
 var MOSUL={lat:36.34,lon:43.13};
-var DEF={theme:'ocean',bg:'auto',gauge:'arc',split:true,panes:['map','speed'],method:'mwl',offs:[0,0,0,0,0,0],limit:100,
+var DEF={theme:'ocean',bg:'auto',method:'mwl',offs:[0,0,0,0,0,0],limit:100,
  fuels:[],odo:0,service:[{n:'تبديل دهن المحرك',at:10000}],tasks:[],places:[],
- links:[{n:'خرائط Google',u:'https://maps.google.com'},{n:'YouTube',u:'https://m.youtube.com'},{n:'Waze',u:'https://www.waze.com/live-map'},{n:'راديو القرآن',u:'https://mp3quran.net/ar/radio'}]};
+ links:[{n:'خرائط Google',u:'https://maps.google.com'},{n:'YouTube',u:'https://m.youtube.com'},{n:'راديو القرآن',u:'https://mp3quran.net/ar/radio'}]};
 var S;
 try{S=JSON.parse(localStorage.getItem('dash1'))||{}}catch(e){S={}}
 for(var k in DEF)if(S[k]===undefined)S[k]=JSON.parse(JSON.stringify(DEF[k]));
@@ -88,52 +76,23 @@ function applyTheme(){
 }
 
 /* widgets */
-var NAMES={map:'الخريطة',speed:'السرعة',clock:'الساعة',pray:'الصلاة',fuel:'البنزين',remind:'التذكير',links:'اختصارات'};
+var NAMES={pray:'الصلاة',fuel:'البنزين',remind:'التذكير',links:'اختصارات'};
 var els={};
 Object.keys(NAMES).forEach(function(id){
  var d=document.createElement('div');d.className='w';
- d.innerHTML='<div class="hd"><b>'+NAMES[id]+'</b><button>تبديل</button></div><div class="bd" id="b_'+id+'"></div>';
- d.querySelector('button').onclick=function(){pick(S.panes.indexOf(id))};
+ d.innerHTML='<div class="hd"><b>'+NAMES[id]+'</b><button>رجوع</button></div><div class="bd" id="b_'+id+'"></div>';
+ d.querySelector('button').onclick=function(){openPage('')};
  $('stage').appendChild(d);els[id]=d;
- var b=document.createElement('button');b.textContent=NAMES[id];b.id='d_'+id;b.onclick=function(){setPane(0,id)};$('dock').appendChild(b);
 });
-function setPane(i,id){
- var other=S.panes[1-i];
- if(S.split&&other===id)S.panes[1-i]=S.panes[i];
- S.panes[i]=id;if(!S.split&&S.panes[1]===id)S.panes[1]=id==='speed'?'map':'speed';
- save();layout();
-}
-function layout(){
- var shown=S.split?S.panes:[S.panes[0]];
- Object.keys(els).forEach(function(id){
-  var i=shown.indexOf(id),d=els[id];
-  d.style.display=i<0?'none':'flex';
-  if(i>=0){d.style.width=S.split?'49.6%':'100%';d.style.right=S.split&&i===1?'50.4%':'0'}
-  $('d_'+id).className=i<0?'':'on';
- });
- $('bSplit').className=S.split?'on':'';
- if(shown.indexOf('map')>=0&&!$('map').src)centerMap();
- drawGauge();
-}
 function modal(html){$('box').innerHTML=html;$('modal').style.display='flex'}
 function closeModal(){$('modal').style.display='none'}
 $('modal').onclick=function(e){if(e.target===this)closeModal()};
-function pick(i){
- modal('<h3>شنو تعرض هنا؟</h3><div class="tiles">'+Object.keys(NAMES).map(function(id){return'<button class="tile" data-w="'+id+'">'+NAMES[id]+'</button>'}).join('')+'</div>');
- Array.prototype.forEach.call($('box').querySelectorAll('[data-w]'),function(b){b.onclick=function(){closeModal();setPane(i,b.getAttribute('data-w'))}});
-}
 
-/* map */
+/* position and saved places */
 var pos=null;
-$('b_map').style.padding='0';
-$('b_map').innerHTML='<iframe id="map" allow="geolocation"></iframe>';
-var mh=els.map.querySelector('.hd');
-mh.insertAdjacentHTML('beforeend','<span><button id="bMe">موقعي</button> <button id="bGo">وين أروح؟</button></span>');
-function centerMap(){var p=pos||MOSUL;$('map').src='https://embed.waze.com/iframe?zoom=15&lat='+p.lat+'&lon='+p.lon+'&pin=1'}
-$('bMe').onclick=function(){if(!pos)toast('ما وصل موقع الـ GPS بعد، عرضت الموصل');centerMap()};
-$('bGo').onclick=places;
+function navUrl(p){return'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination='+p.lat+','+p.lon}
 function places(){
- modal('<h3>أماكني</h3>'+S.places.map(function(p,i){return'<div class="item"><a class="tile" style="margin:0;padding:.6rem;width:70%" target="_blank" rel="noopener" href="https://www.waze.com/ul?ll='+p.lat+','+p.lon+'&navigate=yes">'+esc(p.n)+'</a><button data-del="'+i+'">حذف</button></div>'}).join('')+
+ modal('<h3>أماكني</h3>'+S.places.map(function(p,i){return'<div class="item"><a class="tile" style="margin:0;padding:.6rem;width:70%" target="_blank" rel="noopener" href="'+navUrl(p)+'">'+esc(p.n)+'</a><button data-del="'+i+'">حذف</button></div>'}).join('')+
  '<div class="row"><input id="pn" class="grow" placeholder="اسم المكان: البيت، الشغل"><button class="pri" id="pa">احفظ موقعي الحالي</button></div>');
  $('pa').onclick=function(){var n=$('pn').value.trim();if(!n)return toast('اكتب اسم المكان');if(!pos)return toast('الـ GPS ما اشتغل بعد');S.places.push({n:n,lat:pos.lat,lon:pos.lon});save();places()};
  dels(S.places,places);
@@ -142,9 +101,6 @@ function dels(arr,again){Array.prototype.forEach.call($('box').querySelectorAll(
 
 /* speed */
 var speed=0,shownSpeed=0,maxSpeed=0,trip=0,last=null,gps='ننتظر الـ GPS',lastFix=0;
-$('b_speed').innerHTML='<canvas id="gauge"></canvas>';
-els.speed.querySelector('.hd').insertAdjacentHTML('beforeend','<button id="bStyle">غير الشكل</button>');
-$('bStyle').onclick=function(){var l=['arc','digital','needle'];S.gauge=l[(l.indexOf(S.gauge)+1)%3];save();drawGauge()};
 function dist(a,b){var R=6371000,r=Math.PI/180,x=(b.lon-a.lon)*r*Math.cos((a.lat+b.lat)*r/2),y=(b.lat-a.lat)*r;return Math.sqrt(x*x+y*y)*R}
 function onPos(p){
  var c=p.coords,now={lat:c.latitude,lon:c.longitude,t:p.timestamp},first=!pos;
@@ -154,7 +110,7 @@ function onPos(p){
   if(v>1&&m<500)trip+=m;}
  speed=Math.max(0,(v||0)*3.6);if(speed<3)speed=0;if(speed>maxSpeed&&c.accuracy<30)maxSpeed=speed;
  pos=now;last=now;lastFix=Date.now();gps='دقة الموقع '+Math.round(c.accuracy)+' م';
- if(first){if($('map').src)centerMap();weather()}
+ if(first)weather();
 }
 var watch=null,perm='';
 function startGps(){
@@ -165,37 +121,11 @@ function startGps(){
  watch=navigator.geolocation.watchPosition(onPos,fail,{enableHighAccuracy:true,maximumAge:1000,timeout:15000});
  navigator.geolocation.getCurrentPosition(onPos,function(){},{enableHighAccuracy:false,maximumAge:600000,timeout:30000});
  if(navigator.permissions)navigator.permissions.query({name:'geolocation'}).then(function(r){perm=' · الإذن: '+({granted:'مسموح',denied:'مرفوض',prompt:'ما انسأل'}[r.state]||r.state)},function(){});
- setTimeout(function(){if(!lastFix&&gps==='ننتظر الـ GPS')gps='المتصفح ما رد'+perm+' · المس العداد'},20000);
-}
-$('b_speed').onclick=function(){if(!lastFix||Date.now()-lastFix>8000){startGps();toast('نحاول نشغل الـ GPS، إذا طلع سؤال اضغط سماح')}};
-function drawGauge(){
- var cv=$('gauge'),w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
- if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
- var g=cv.getContext('2d'),cs=getComputedStyle(document.documentElement),ac=cs.getPropertyValue('--ac').trim(),fg=cs.getPropertyValue('--fg').trim(),mu=cs.getPropertyValue('--mut').trim();
- var v=shownSpeed,over=S.limit&&v>S.limit,col=over?'#fb7185':ac,r=Math.min(w*.42,h*.42),cx=w/2,cy=h*.52,a0=Math.PI*.75,a1=Math.PI*2.25,an=a0+(a1-a0)*Math.min(v/220,1),i,a;
- g.clearRect(0,0,w,h);g.textAlign='center';g.textBaseline='middle';g.lineCap='round';
- function txt(s,x,y,size,c){g.fillStyle=c;g.font='bold '+Math.round(size)+'px Tahoma';g.fillText(s,x,y)}
- function arc(to,c,lw){g.beginPath();g.arc(cx,cy,r,a0,to);g.strokeStyle=c;g.lineWidth=lw;g.stroke()}
- if(S.gauge==='digital'){
-  txt(Math.round(v),cx,cy-r*.15,r*1.05,col);txt('km/h',cx,cy+r*.5,r*.18,mu);
-  for(i=0;i<22;i++){g.fillStyle=i*10<v?col:'rgba(128,140,170,.25)';g.fillRect(cx-r+i*r*2/22,cy+r*.72,r*2/22-3,r*.14)}
- }else{
-  arc(a1,'rgba(128,140,170,.22)',r*(S.gauge==='arc'?.13:.04));
-  if(v>0)arc(an,col,r*(S.gauge==='arc'?.13:.04));
-  if(S.gauge==='needle'){
-   for(i=0;i<=220;i+=20){a=a0+(a1-a0)*i/220;txt(i,cx+Math.cos(a)*r*.82,cy+Math.sin(a)*r*.82,r*.09,mu)}
-   g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+Math.cos(an)*r*.66,cy+Math.sin(an)*r*.66);g.strokeStyle=col;g.lineWidth=r*.035;g.stroke();
-   g.beginPath();g.arc(cx,cy,r*.07,0,7);g.fillStyle=fg;g.fill();
-   txt(Math.round(v),cx,cy+r*.45,r*.3,fg);
-  }else{txt(Math.round(v),cx,cy-r*.04,r*.66,fg);txt('km/h',cx,cy+r*.42,r*.15,mu)}
- }
- txt('أعلى: '+Math.round(maxSpeed)+'   الرحلة: '+(trip/1000).toFixed(1)+' كم',cx,h-r*.22,Math.max(12,r*.1),fg);
- txt(gps,cx,h-r*.07,Math.max(11,r*.08),mu);
+ setTimeout(function(){if(!lastFix&&gps==='ننتظر الـ GPS')gps='المتصفح ما رد'+perm+' · المس الشاشة'},20000);
 }
 setInterval(function(){
  if(lastFix&&Date.now()-lastFix>8000){speed=0;gps='انقطعت إشارة الـ GPS'}
  shownSpeed+=(speed-shownSpeed)*.3;if(Math.abs(speed-shownSpeed)<.5)shownSpeed=speed;
- if(els.speed.style.display!=='none')drawGauge();
 },100);
 
 /* prayer times, computed on the device (UTC+3) */
@@ -303,12 +233,11 @@ function editLinks(){
 /* settings */
 function opts(o,cur){return Object.keys(o).map(function(k){return'<option value="'+k+'"'+(k===cur?' selected':'')+'>'+(o[k].join?o[k][0]:o[k])+'</option>'}).join('')}
 $('bSet').onclick=function(){
- modal('<h3>الثيم</h3><select id="st">'+opts(THEMES,S.theme)+'</select><h3>الخلفية</h3><select id="sb2">'+opts({auto:'حسب الجو',clear:'صحو',cloud:'غيوم',rain:'مطر',snow:'ثلج',storm:'رعد',off:'بدون حركة'},S.bg)+'</select><h3>تنبيه السرعة (العداد يحمر)</h3><input id="sl" type="number" value="'+S.limit+'"><h3>طريقة حساب الصلاة</h3><select id="sm">'+opts(METHODS,S.method)+'</select><h3>تعديل الأوقات بالدقائق (+ أو -)</h3><div class="row">'+PN.map(function(n,i){return'<label class="grow">'+n+'<input type="number" data-o="'+i+'" value="'+S.offs[i]+'"></label>'}).join('')+'</div><button class="pri" id="sok">تم</button>');
+ modal('<h3>ألوان القوائم</h3><select id="st">'+opts(THEMES,S.theme)+'</select><h3>خلفية الصفحات</h3><select id="sb2">'+opts({auto:'حسب الجو',clear:'صحو',cloud:'غيوم',rain:'مطر',snow:'ثلج',storm:'رعد',off:'بدون حركة'},S.bg)+'</select><h3>تنبيه السرعة (العداد يحمر)</h3><input id="sl" type="number" value="'+S.limit+'"><h3>طريقة حساب الصلاة</h3><select id="sm">'+opts(METHODS,S.method)+'</select><h3>تعديل الأوقات بالدقائق (+ أو -)</h3><div class="row">'+PN.map(function(n,i){return'<label class="grow">'+n+'<input type="number" data-o="'+i+'" value="'+S.offs[i]+'"></label>'}).join('')+'</div><p class="mut" style="margin:.8rem 0">سرعات الشوارع: © OpenStreetMap contributors</p><button class="pri" id="sok">تم</button>');
  $('st').onchange=function(){S.theme=this.value;save();applyTheme()};
  $('sb2').onchange=function(){S.bg=this.value;save()};
  $('sok').onclick=function(){S.limit=+$('sl').value||0;S.method=$('sm').value;Array.prototype.forEach.call($('box').querySelectorAll('[data-o]'),function(x){S.offs[+x.getAttribute('data-o')]=+x.value||0});save();prayers();closeModal()};
 };
-$('bSplit').onclick=function(){S.split=!S.split;if(S.panes[0]===S.panes[1])S.panes[1]=S.panes[0]==='speed'?'map':'speed';save();layout()};
 $('bFull').onclick=function(){var d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else if(f)f.call(d)};
 
 /* clock */
@@ -316,19 +245,18 @@ function clock(){
  var n=new Date(),t=((n.getHours()%12)||12)+':'+pad(n.getMinutes()),d=n.toLocaleDateString('ar-IQ',{weekday:'long',day:'numeric',month:'long'});
  var w=wx.temp===null?'':wx.temp+'° '+WX[wx.kind];
  $('tClock').textContent=t;$('tDate').textContent=d;$('tWx').textContent=w;
- $('b_clock').innerHTML='<div class="center"><div class="big">'+t+':'+pad(n.getSeconds())+'</div><div style="font-size:1.6rem">'+d+'</div><div class="mut" style="font-size:1.4rem">'+w+'</div></div>';
 }
 function resize(){
  document.documentElement.style.fontSize=Math.max(10,Math.min(innerWidth/85,innerHeight/44))+'px';
- sky.width=innerWidth;sky.height=innerHeight;drawGauge();
+ sky.width=innerWidth;sky.height=innerHeight;
 }
 window.onresize=resize;
-applyTheme();resize();layout();clock();prayers();fuel();remind();links();startGps();weather();alerts();
+applyTheme();resize();clock();prayers();fuel();remind();links();startGps();weather();alerts();
 setInterval(clock,1000);setInterval(prayers,20000);setInterval(weather,900000);
 </script>
-<script src="pro.js?v=3"></script>
-<script src="v3.js?v=3"></script>
-<script src="v4.js?v=5"></script>
-<script src="v6.js?v=9"></script>
+<script src="pro.js?v=4"></script>
+<script src="v4.js?v=6"></script>
+<script src="limit.js?v=1"></script>
+<script src="v6.js?v=10"></script>
 </body>
 </html>

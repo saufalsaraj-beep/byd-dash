@@ -1,8 +1,0 @@
-
-.hd button{transition:opacity .3s}
-.w:not(.tools) .hd button:not(#bMe):not(#bGo){opacity:0;width:0;padding:0;border-width:0;overflow:hidden;pointer-events:none}
-.w,#top,#stage{-webkit-user-select:none;user-select:none}
-#top button.q{border-color:var(--ac);padding:.5rem .8rem}
-body.auto #dock,body.auto #top button,body.auto .w .hd,body.auto #accel{display:none!important}
-body.auto #stage{bottom:.5rem!important;right:.5rem!important}
-body.auto.ui-map .w.float{width:44%!important;right:55%!important;top:18%!important}

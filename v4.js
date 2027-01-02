@@ -22,6 +22,7 @@ function hold(el,fn){
  el.addEventListener('pointermove',function(e){if(Math.abs(e.clientX-hx)+Math.abs(e.clientY-hy)>12)clearTimeout(holdT)});
  el.addEventListener('contextmenu',function(e){e.preventDefault()});
 }
+document.addEventListener('pointerdown',function(){held=false},true);
 document.addEventListener('click',function(e){if(held){held=false;e.stopPropagation();e.preventDefault()}},true);
 ['home','work'].forEach(function(k){var b=$('q_'+k);b.onclick=function(){goQuick(k)};hold(b,function(){saveQuick(k)})});
 Object.keys(els).forEach(function(id){

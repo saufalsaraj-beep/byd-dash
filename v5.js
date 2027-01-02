@@ -7,7 +7,7 @@ var st5=document.createElement('style');
 st5.textContent='body.ui-cluster #dock{display:none}body.ui-cluster #stage{bottom:.5rem}';
 document.head.appendChild(st5);
 
-var lay5=layout,spin=0,born=0,road=0,lastT=0,lastV=0,pw=0,head=null,hp=null;
+var lay5=layout,spin=0,born=0,road=0,lastT=0,lastV=0,pw=0,head=null,hp=null,hist=[];
 layout=function(){
  if(S.ui!=='cluster'){cw.style.display='none';return lay5()}
  document.body.className='ui-cluster';
@@ -15,6 +15,8 @@ layout=function(){
  $('bSplit').className='';
  if(cw.style.display==='none'){cw.style.display='block';born=Date.now();lastT=0;requestAnimationFrame(frame)}
 };
+function lost(){return!lastFix||Date.now()-lastFix>8000}
+cw.onclick=function(){if(lost()){startGps();toast('نحاول نشغل الـ GPS')}};
 var enter5=enterAuto;
 enterAuto=function(){if(S.ui!=='cluster')return enter5();auto=true;closeModal();document.body.classList.add('auto')};
 
@@ -52,7 +54,8 @@ function frame(now){
   [-1,1].forEach(function(s){path([640+s*(18+74*f*f),y1,640+s*(18+74*f2*f2),y2],'rgba(160,215,255,'+(.15+.6*f)+')',2+4*f)})}
  /* glowing colour-cycling BYD emblem */
  spin=(spin+dt*(.35+real/45))%(Math.PI*200);
- var hue=(now/45)%360,brake=acc<-4;if(brake)hue=350;
+ hist.push([now,real]);while(hist.length>1&&now-hist[0][0]>1000)hist.shift();
+ var hue=(now/45)%360,brake=!lost()&&hist[0][1]-real>4;if(brake)hue=350;
  function C(l,al,sh){return'hsla('+((hue+(sh||0))%360)+',100%,'+l+'%,'+al+')'}
  var cx=640,cy=345,pulse=1+Math.sin(now/600)*.03;
  var aura=g.createRadialGradient(cx,cy,12,cx,cy,132);aura.addColorStop(0,C(60,.38));aura.addColorStop(.55,C(55,.12,40));aura.addColorStop(1,C(50,0,80));
@@ -97,7 +100,8 @@ function frame(now){
  }
  var col=S.limit&&real>S.limit?'#ff4d61':'#3fc4ff';
  dial(1045,Math.min(v/220,1),col);
- txt(Math.round(v),1045,335,92,'#fff');txt('km/h',1045,400,26,'#cfe4ff');
+ var off=age>=1&&lost();
+ txt(off?'--':Math.round(v),1045,335,92,'#fff');txt('km/h',1045,400,26,'#cfe4ff');
  var reg=p<-.03,mag=Math.min(Math.abs(p),1);
  dial(235,mag,reg?'#3df0a0':'#3fc4ff');
  txt(Math.round(mag*100),235,335,92,'#fff');txt('%',235,400,26,'#cfe4ff');
@@ -106,13 +110,14 @@ function frame(now){
  var n=new Date(),dirs=['N','NE','E','SE','S','SW','W','NW'];
  path([250,70,1030,70],'rgba(90,180,255,.45)',2);
  txt(((n.getHours()%12)||12)+':'+pad(n.getMinutes()),330,40,34,'#fff');
- txt(S.corr||real?'GPS':'',450,40,22,'#8fb6e6');
- txt(real>=1?'D':'P',640,36,52,'#fff');
- txt(real>(S.limit||100)?'تمهل':real>=1?'NORMAL':'READY',765,40,26,real>(S.limit||100)?'#ff4d61':'#3df0a0');
+ txt(off?'NO GPS':'GPS',450,40,22,off?'#ff4d61':'#8fb6e6');
+ txt(off?'-':real>=1?'D':'P',640,36,52,'#fff');
+ txt(off?'--':real>(S.limit||100)?'تمهل':real>=1?'NORMAL':'READY',765,40,26,off||real>(S.limit||100)?'#ff4d61':'#3df0a0');
  txt(wx.temp===null?'--':wx.temp+'°C',880,40,28,'#fff');
  txt('▲ '+(head===null?'--':dirs[Math.round(head/45)%8]),975,40,28,'#fff');
  txt('TRIP '+(trip/1000).toFixed(1)+' km',1045,570,26,'#cfe4ff');
  txt($('tPray').textContent,640,566,24,'#8fb6e6');
+ if(off){g.direction='rtl';g.textAlign='center';g.font='bold 22px Roboto,Tahoma';g.fillStyle='#ff4d61';g.fillText(gps,640,498,420);g.fillText('المس الشاشة حتى نعيد التشغيل',640,528,420);g.direction='ltr'}
 }
 $('tDate').insertAdjacentHTML('afterend','<span style="font-weight:bold;letter-spacing:.25em;color:var(--fg)">BYD</span>');
 if(!S.seen5){S.seen5=1;S.ui='cluster';save()}

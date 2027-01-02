@@ -13,7 +13,7 @@ Live: https://saufalsaraj-beep.github.io/byd-dash/ (GitHub Pages, branch `main`,
 - `pro.css`, `pro.js`: glossy design, extra page colours, energy log (petrol + home charging), adhan chime, night dimming, speed correction.
 - `v4.js`: home/work buttons (long press saves), fullscreen on first tap, trip summary.
 - `v6.js`: the dashboard, with themes gold, dots, day, neon, jade, dusk, auto. It is the only interface: the owner asked to delete the old ones (classic, side bar, cockpit, full map, drive). `openPage(id)` shows a page over it, from the القائمة button; an empty id goes back. Car data goes through `carData()`; a native app can provide `window.CarBridge` (`speed`, `gear`, `evRange`, `fuelRange`, `tirePressure`). Car specs are in `CARSPEC`.
-- `limit.js`, `roads/`: speed limit of the current road, matched on the device from OpenStreetMap data (half-degree tiles, downloaded 2027-01-02). Covers many highways, almost no streets inside Mosul. No limit known = no sign. The owner asked to remove Waze; navigation links open Google Maps.
+- `limit.js`, `roads/`: speed limit of the current road, matched on the device from OpenStreetMap data (half-degree tiles, downloaded 2027-01-02). Covers many highways, almost no streets inside Mosul. `roads/mosul.json` has every street there (grouped by street id), so the owner can set a limit by tapping the sign; it is kept in `S.myRoads` by street id, so keep the ids when refreshing that file. Never guess a limit. The owner asked to remove Waze; navigation links open Google Maps.
 - `img/`, `fonts/`: car pictures and fonts used by `v6.js`. Sources and licences are in `CREDITS.md`; keep it, the car needs attribution.
 
 ## Constraints

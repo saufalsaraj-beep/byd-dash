@@ -48,7 +48,10 @@ function bar6(now,v,off){
 }
 function showBar(){barHold=performance.now()+7000}
 $('hudbar').addEventListener('click',showBar);
-$('hudc').onclick=function(){showBar();if(lost()){startGps();toast('نحاول نشغل الـ GPS')}};
+var SG=null; /* where the road sign was drawn */
+$('hudc').onclick=function(e){
+ if(SG&&e){var b=this.getBoundingClientRect(),k=Math.min(b.width/1280,b.height/640),x=(e.clientX-b.left-(b.width-1280*k)/2)/k-SG[0],y=(e.clientY-b.top-(b.height-640*k)/2)/k-SG[1];if(Math.sqrt(x*x+y*y)<SG[2]+24&&tapRoad())return}
+ showBar();if(lost()){startGps();toast('نحاول نشغل الـ GPS')}};
 
 var page='',running=false,hbg='',back=document.createElement('canvas'),hist6=[],roadP=0,spin6=0,ringT=0,ringA=0,last6=0;
 /* the dashboard is always on; a page (energy, reminders, prayer, shortcuts) covers it until the back button */
@@ -296,7 +299,9 @@ function draw6(now){
  }
  /* limit of the current road, drawn like a road sign; it fills red above the limit */
  function sign(x,y,r){
-  var l=roadLimit();if(!l)return;var hot=!off&&v>l;
+  var l=roadLimit();SG=null;if(!l&&!RL.road)return;SG=[x,y,r];
+  if(!l){g.globalAlpha=.6;if(g.setLineDash)g.setLineDash([6,7]);arc6(g,x,y,r*.86,0,7,t.fg,2);if(g.setLineDash)g.setLineDash([]);t6(g,'+',x,y+2,r*1.1,t.fg,ARB);g.globalAlpha=1;return}
+  var hot=!off&&v>l;
   g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=hot?'#e0162b':'#fff';g.fill();g.beginPath();g.arc(x,y,r*.86,0,7);g.strokeStyle=hot?'#fff':'#e0162b';g.lineWidth=r*.2;g.stroke();
   t6(g,l,x,y+r*.06,r*(l>99?.78:.98),hot?'#fff':'#111',ARB);
  }

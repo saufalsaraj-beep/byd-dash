@@ -35,7 +35,7 @@ $('h_theme').onclick=function(){
 };
 $('hudc').onclick=function(){if(lost()){startGps();toast('نحاول نشغل الـ GPS')}};
 
-var lay6=layout,running=false,hbg='',back=document.createElement('canvas'),hist6=[],roadP=0,spin6=0,last6=0;
+var lay6=layout,running=false,hbg='',back=document.createElement('canvas'),hist6=[],roadP=0,spin6=0,ringT=0,ringA=0,last6=0;
 layout=function(){
  if(S.ui!=='hud'){
   if(hud.style.display==='flex'){hud.style.display='none';resize()}
@@ -151,7 +151,6 @@ function paintBack(name,W,H,k,ox,oy){
   /* side tint so white text stays readable */
   [-1,1].forEach(function(s){g.fillStyle=lin6(g,640+s*760,0,640+s*230,0,[0,'rgba(10,45,100,.6)',.6,'rgba(10,45,100,.4)',1,'rgba(10,45,100,0)']);g.fillRect(s<0?-700:870,-60,1110,760)});
   g.fillStyle=lin6(g,0,-10,0,90,[0,'rgba(10,45,100,.4)',1,'rgba(10,45,100,0)']);g.fillRect(-700,-60,2680,150);
-  g.save();g.translate(640,560);g.scale(1,.3);arc6(g,0,0,206,0,7,'rgba(255,255,255,.9)',4);arc6(g,0,0,232,0,7,'rgba(255,255,255,.35)',3);g.restore();
   glow6(g,640,574,180,26,'10,25,55',.85);
  }
  if(name==='neon'){
@@ -231,7 +230,13 @@ function draw6(now){
   gears(160,540,46,25);
   if(ev)for(i=0;i<18;i++){g.fillStyle=ev&&i<Math.round(ev.pct*18)?(ev.pct<.2?red:'#e2c48d'):'rgba(255,255,255,.13)';g.beginPath();g.arc(965+i*10.5,540,3.4,0,7);g.fill()}
  }else if(name==='day'){
-  dashes(290,570,'#57c8f7');car('day',640,594,372);
+  dashes(290,570,'#57c8f7');
+  /* rings under the car move only while driving; ringA eases between still (0) and moving (1) */
+  var go=!off&&v>=1;ringA=Math.max(0,Math.min(1,ringA+(go?dt:-dt)/1.2));if(ringA)ringT+=dt;
+  g.save();g.translate(640,560);g.scale(1,.3);arc6(g,0,0,206+4*ringA*Math.sin(ringT/.9),0,7,'rgba(255,255,255,.9)',4);
+  if(ringA<1)arc6(g,0,0,232,0,7,'rgba(255,255,255,'+(.35*(1-ringA)).toFixed(3)+')',3);
+  if(ringA)for(i=0;i<2;i++){n=(ringT/5+i/2)%1;arc6(g,0,0,208+62*n,0,7,'rgba(255,255,255,'+(.55*ringA*Math.min(1,n*6)*(1-n)).toFixed(3)+')',3)}g.restore();
+  car('day',640,594,372);
   g.shadowColor='rgba(8,35,80,.45)';g.shadowBlur=16*k;t6(g,shown,215,236,168,over?'#ff3348':'#fff',NF);g.shadowBlur=0;
   t6(g,'km/h',215,330,24,t.mu,NF);
   row(80,350,412,'الرحلة',km,'كم');row(80,350,464,'أعلى سرعة',top6,'كم/س');row(80,350,516,'حد التنبيه',S.limit||'--',S.limit?'كم/س':'');

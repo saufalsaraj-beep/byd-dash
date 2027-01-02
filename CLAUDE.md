@@ -14,7 +14,7 @@ Live: https://saufalsaraj-beep.github.io/byd-dash/ (GitHub Pages, branch `main`,
 - `pro.css`, `pro.js`: glossy design, extra themes, gauge styles, energy log (petrol + home charging), adhan chime, night dimming, speed correction.
 - `v3.css`, `v3.js`: interface layouts (classic, side, cockpit, full map, drive), clock styles, speed color zones.
 - `v4.css`, `v4.js`: auto drive mode, home/work buttons, fullscreen on first tap, long press to show pane buttons, trip summary.
-- `v6.js`: futuristic interface (UI `hud`) with themes gold, dots, day, neon, jade, auto. It is the default and replaced the old `v5.js` cluster, which the owner asked to delete. Car data goes through `carData()`; a native app can provide `window.CarBridge` (`speed`, `gear`, `evRange`, `fuelRange`, `tirePressure`). Car specs are in `CARSPEC`.
+- `v6.js`: futuristic interface (UI `hud`) with themes gold, dots, day, neon, jade, dusk, auto. It is the default and replaced the old `v5.js` cluster, which the owner asked to delete. Car data goes through `carData()`; a native app can provide `window.CarBridge` (`speed`, `gear`, `evRange`, `fuelRange`, `tirePressure`). Car specs are in `CARSPEC`.
 - `img/`, `fonts/`: car pictures and fonts used by `v6.js`. Sources and licences are in `CREDITS.md`; keep it, the car needs attribution.
 
 ## Constraints

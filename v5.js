@@ -55,9 +55,9 @@ function frame(now){
  var hue=(now/45)%360,brake=acc<-4;if(brake)hue=350;
  function C(l,al,sh){return'hsla('+((hue+(sh||0))%360)+',100%,'+l+'%,'+al+')'}
  var cx=640,cy=345,pulse=1+Math.sin(now/600)*.03;
- var aura=g.createRadialGradient(cx,cy,15,cx,cy,160);aura.addColorStop(0,C(60,.38));aura.addColorStop(.55,C(55,.12,40));aura.addColorStop(1,C(50,0,80));
- g.fillStyle=aura;g.beginPath();g.arc(cx,cy,160,0,7);g.fill();
- g.save();g.translate(cx,cy);g.scale(pulse*.62,pulse*.62);
+ var aura=g.createRadialGradient(cx,cy,12,cx,cy,132);aura.addColorStop(0,C(60,.38));aura.addColorStop(.55,C(55,.12,40));aura.addColorStop(1,C(50,0,80));
+ g.fillStyle=aura;g.beginPath();g.arc(cx,cy,132,0,7);g.fill();
+ g.save();g.translate(cx,cy);g.scale(pulse*.5,pulse*.5);
  var disc=g.createRadialGradient(0,-60,10,0,0,172);disc.addColorStop(0,'rgba(40,52,80,.96)');disc.addColorStop(1,'rgba(3,6,14,.97)');
  g.beginPath();g.arc(0,0,168,0,7);g.fillStyle=disc;g.fill();
  g.lineCap='round';

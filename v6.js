@@ -14,7 +14,7 @@ var HT={
  dots:{b0:'#050506',ac:'#ffffff',fg:'#f6f3ec',mu:'#7d7b78',ln:'rgba(255,255,255,.13)',nf:'AnticS',bar:'#050506'},
  day:{b0:'#a9bfd8',ac:'#8fe3ff',fg:'#ffffff',mu:'#dbe7f5',ln:'rgba(255,255,255,.35)',nf:'TajawalB',car:'day',bar:'#5d7ea6'},
  neon:{b0:'#010706',ac:'#2ee6a6',fg:'#effff9',mu:'#6fae98',ln:'rgba(46,230,166,.28)',nf:'Michroma',bar:'#010706'}};
-var NEW6={hud:'auto',kmAll:0,evMark:null,fuelMark:null};
+var NEW6={hud:'auto',kmAll:0,fuelMark:null};
 for(var k6 in NEW6)if(S[k6]===undefined)S[k6]=NEW6[k6];
 save();
 
@@ -49,24 +49,23 @@ layout=function(){
 var enter6=enterAuto;
 enterAuto=function(){if(S.ui!=='hud')return enter6()};
 
-/* distance since the last charge and refuel, counted only while the page is open */
+/* distance since the last refuel, counted only while the page is open */
 var tripSeen=trip,saveTick=0;
 function mark(list,key){
  var x=list[list.length-1];if(!x){S[key]=null;return}
  if(S[key]&&S[key].t===x.t)return;
- S[key]={t:x.t,km:Date.now()-x.t<600000?S.kmAll:null,to:x.to||null};save();
+ S[key]={t:x.t,km:Date.now()-x.t<600000?S.kmAll:null};save();
 }
 setInterval(function(){
  var d=trip-tripSeen;tripSeen=trip;if(d>0)S.kmAll+=d/1000;
- mark(S.charges,'evMark');mark(S.fuels,'fuelMark');
+ mark(S.fuels,'fuelMark');
  hist6.push(speedNow());if(hist6.length>120)hist6.shift();
  if(++saveTick%30===0)save();
 },1000);
 function speedNow(){var b=carData('speed');return b!==null?+b:fixed(shownSpeed)}
+/* electric range: only a real value from a native app; the owner did not want an estimate */
 function evLeft(){
- var r=carData('evRange');if(r!==null)return{km:+r,pct:Math.min(1,r/CARSPEC.ev),est:false};
- var m=S.evMark;if(!m||m.km===null||!m.to)return null;
- var km=Math.max(0,CARSPEC.ev*m.to/100-(S.kmAll-m.km));return{km:km,pct:km/CARSPEC.ev,est:true};
+ var r=carData('evRange');return r===null?null:{km:+r,pct:Math.min(1,r/CARSPEC.ev)};
 }
 function sinceFuel(){var m=S.fuelMark;return m&&m.km!==null?S.kmAll-m.km:null}
 function nextService(){
@@ -159,12 +158,12 @@ function paintBack(name,W,H,k,ox,oy){
   glow6(g,640,300,640,360,'16,120,90',.34);glow6(g,640,620,800,160,'20,200,140',.16);
   for(i=-14;i<=14;i++)line6(g,[640+i*26,462,640+i*150,652],lin6(g,0,462,0,650,[0,'rgba(46,230,166,0)',1,'rgba(46,230,166,.3)']),1);
   [470,482,500,526,562,612].forEach(function(y,n){line6(g,[-600,y,1880,y],'rgba(46,230,166,'+(.05+n*.035)+')',1)});
-  [[640,290,232],[212,300,128],[1068,300,128]].forEach(function(c,n){
+  [[640,290,232],[212,300,128],[1068,300,128]].slice(0,evLeft()?3:2).forEach(function(c,n){
    var r=c[2];g.beginPath();g.arc(c[0],c[1],r,0,7);var q=g.createRadialGradient(c[0],c[1],r*.3,c[0],c[1],r);q.addColorStop(0,'rgba(2,20,15,.95)');q.addColorStop(.8,'rgba(4,40,30,.75)');q.addColorStop(1,'rgba(46,230,166,.22)');g.fillStyle=q;g.fill();
    arc6(g,c[0],c[1],r,0,7,'rgba(46,230,166,.55)',1.6);arc6(g,c[0],c[1],r+9,-2.6,-.55,'rgba(46,230,166,.9)',2.5);arc6(g,c[0],c[1],r+9,.55,2.6,'rgba(46,230,166,.9)',2.5);
    arc6(g,c[0],c[1],r*.64,0,7,'rgba(46,230,166,.2)',1);
    for(i=0;i<72;i++){var a=i*Math.PI/36;line6(g,[c[0]+Math.cos(a)*(r-5),c[1]+Math.sin(a)*(r-5),c[0]+Math.cos(a)*(r-(i%6?9:14)),c[1]+Math.sin(a)*(r-(i%6?9:14))],'rgba(46,230,166,.4)',1)}});
-  line6(g,[349,300,398,300],t.ac,2);line6(g,[882,300,931,300],t.ac,2);
+  line6(g,[349,300,398,300],t.ac,2);if(evLeft())line6(g,[882,300,931,300],t.ac,2);
  }
 }
 
@@ -176,7 +175,7 @@ function draw6(now){
  var cv=$('hudc'),R=Math.min(window.devicePixelRatio||1,2),W=Math.round(cv.clientWidth*R),H=Math.round(cv.clientHeight*R);if(!W||!H)return;
  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;hbg=''}
  var name=themeNow(),t=HT[name],k=Math.min(W/1280,H/640),ox=(W-1280*k)/2,oy=(H-640*k)/2,g=g6,i,a,NF=t.nf+',Roboto,Tahoma';
- if(hbg!==name){hbg=name;paintBack(name,W,H,k,ox,oy);hud.style.background=t.bar;$('hudbar').style.color=t.fg}
+ var bk6=name+(evLeft()?1:0);if(hbg!==bk6){hbg=bk6;paintBack(name,W,H,k,ox,oy);hud.style.background=t.bar;$('hudbar').style.color=t.fg}
  g.setTransform(1,0,0,1,0,0);g.drawImage(back,0,0);g.setTransform(k,0,0,k,ox,oy);g.lineCap='round';
 
  var v=speedNow(),off=carData('speed')===null&&lost(),over=!!S.limit&&v>S.limit,red='#ff4d5e',n;
@@ -185,7 +184,7 @@ function draw6(now){
  var ev=evLeft(),sf=sinceFuel(),sv=nextService(),lf=S.fuels[S.fuels.length-1],fr=carData('fuelRange'),tp=carData('tirePressure');
  var top6=Math.round(maxSpeed>=1?fixed(maxSpeed):0),km=(trip/1000).toFixed(1);
  var fuel6=fr!==null?['مدى البنزين',Math.round(fr),'كم']:['آخر تفويلة',sf!==null?Math.round(sf):lf?Math.floor((Date.now()-lf.t)/86400000):'--',sf!==null?'كم':lf?'يوم':''];
- var evN=ev?Math.round(ev.km):'--',evL=ev&&!ev.est?'المدى الكهربائي':'مدى كهربائي تقديري';
+ var evN=ev?Math.round(ev.km):'',evL='المدى الكهربائي';
 
  /* number with a small unit, starting at x */
  function val(x,y,num,unit,size,c){var w=t6(g,num,x,y,size,c||t.fg,NF,'left');if(unit)t6(g,unit,x+w+7,y+size*.1,Math.max(15,size*.5),t.mu,AR,'left')}
@@ -212,8 +211,8 @@ function draw6(now){
   t6(g,'km/h',640,240,17,t.mu,NF);
   t6(g,'السرعة آخر دقيقتين',330,118,20,t.mu,AR,'right');graph(80,140,250,66,t.ac,'233,194,122');
   row(80,330,318,'أعلى سرعة',top6,'كم/س');row(80,330,368,'حد التنبيه',S.limit||'--',S.limit?'كم/س':'',over?red:null);row(80,330,418,tp!==null?'التايرات':'بطارية',tp!==null?tp:CARSPEC.bat,tp!==null?'':'kWh');
-  t6(g,evL,1200,118,20,t.mu,AR,'right');val(950,172,evN,'كم',46);
-  for(i=0;i<20;i++){g.fillStyle=ev&&i<Math.round(ev.pct*20)?(ev.pct<.2?red:t.ac):'rgba(255,255,255,.12)';g.fillRect(950+i*12.6,212,9,7)}
+  if(ev){t6(g,evL,1200,118,20,t.mu,AR,'right');val(950,172,evN,'كم',46);
+  for(i=0;i<20;i++){g.fillStyle=i<Math.round(ev.pct*20)?(ev.pct<.2?red:t.ac):'rgba(255,255,255,.12)';g.fillRect(950+i*12.6,212,9,7)}}
   row(950,1200,318,fuel6[0],fuel6[1],fuel6[2]);row(950,1200,368,'الرحلة',km,'كم');if(sv)row(950,1200,418,sv.n,sv.left>0?sv.left:0,'كم',sv.left<=500?red:null);
   t6(g,clock6,1200,40,26,t.fg,NF,'right');t6(g,date6,1068,41,19,t.mu,AR,'right');
   t6(g,wx6,80,40,32,t.fg,ARB,'left');t6(g,WX[wx.kind]||'',158,41,19,t.mu,AR,'left');
@@ -225,21 +224,21 @@ function draw6(now){
   if(f>0){var s0=Math.PI*.9,s1=s0-Math.PI*1.8*f;g.beginPath();g.arc(640,300,236,s0,s1,true);g.strokeStyle=over?red:'rgba(255,255,255,.22)';g.lineWidth=13;g.stroke();g.strokeStyle=over?red:'#fff';g.lineWidth=4.5;g.stroke()}
   t6(g,shown,640,296,126,over?red:t.fg,NF);t6(g,'KMH',640,368,20,t.mu,NF);
   function big(x,y,num,unit,label){t6(g,num,x,y,58,t.fg,NF);t6(g,(unit?unit+' · ':'')+label,x,y+44,20,t.mu,AR)}
-  big(230,250,km,'كم','الرحلة');big(1050,250,evN,'كم','كهربائي'+(ev&&!ev.est?'':' (تقدير)'));
-  big(230,404,top6,'كم/س','أعلى سرعة');big(1050,404,fuel6[1],fuel6[2],fuel6[0]);
+  big(230,250,km,'كم','الرحلة');if(ev)big(1050,250,evN,'كم','كهربائي');
+  big(230,404,top6,'كم/س','أعلى سرعة');big(1050,ev?404:327,fuel6[1],fuel6[2],fuel6[0]);
   t6(g,wx6,240,108,32,t.fg,NF);t6(g,WX[wx.kind]||'',300,110,20,t.mu,AR);
   t6(g,clock6,1040,108,36,t.fg,NF);t6(g,date6,1040,146,18,t.mu,AR);
   gears(160,540,46,25);
-  for(i=0;i<18;i++){g.fillStyle=ev&&i<Math.round(ev.pct*18)?(ev.pct<.2?red:'#e2c48d'):'rgba(255,255,255,.13)';g.beginPath();g.arc(965+i*10.5,540,3.4,0,7);g.fill()}
+  if(ev)for(i=0;i<18;i++){g.fillStyle=ev&&i<Math.round(ev.pct*18)?(ev.pct<.2?red:'#e2c48d'):'rgba(255,255,255,.13)';g.beginPath();g.arc(965+i*10.5,540,3.4,0,7);g.fill()}
  }else if(name==='day'){
   dashes(290,570,'#57c8f7');car('day',640,594,372);
   g.shadowColor='rgba(8,35,80,.45)';g.shadowBlur=16*k;t6(g,shown,215,236,168,over?'#ff3348':'#fff',NF);g.shadowBlur=0;
   t6(g,'km/h',215,330,24,t.mu,NF);
   row(80,350,412,'الرحلة',km,'كم');row(80,350,464,'أعلى سرعة',top6,'كم/س');row(80,350,516,'حد التنبيه',S.limit||'--',S.limit?'كم/س':'');
   graph(930,160,270,90,'#ffffff','150,215,255');t6(g,'السرعة آخر دقيقتين',1065,284,19,t.mu,AR);
-  t6(g,evL,1200,356,20,t.mu,AR,'right');val(930,356,evN,'كم',36);
-  for(i=0;i<20;i++){g.fillStyle=ev&&i<Math.round(ev.pct*20)?(ev.pct<.2?red:t.ac):'rgba(255,255,255,.28)';g.fillRect(930+i*13.6,386,10,7)}
-  row(930,1200,430,fuel6[0],fuel6[1],fuel6[2]);if(sv)row(930,1200,482,sv.n,sv.left>0?sv.left:0,'كم',sv.left<=500?'#ffb3bb':null);
+  if(ev){t6(g,evL,1200,356,20,t.mu,AR,'right');val(930,356,evN,'كم',36);
+  for(i=0;i<20;i++){g.fillStyle=ev&&i<Math.round(ev.pct*20)?(ev.pct<.2?red:t.ac):'rgba(255,255,255,.28)';g.fillRect(930+i*13.6,386,10,7)}}
+  row(930,1200,ev?430:412,fuel6[0],fuel6[1],fuel6[2]);if(sv)row(930,1200,ev?482:464,sv.n,sv.left>0?sv.left:0,'كم',sv.left<=500?'#ffb3bb':null);
   gears(544,40,64,27);
   t6(g,clock6,1200,42,36,t.fg,NF,'right');t6(g,date6,1096,43,20,t.mu,AR,'right');
   t6(g,wx6,80,42,34,t.fg,NF,'left');t6(g,WX[wx.kind]||'',140,43,20,t.mu,AR,'left');
@@ -249,9 +248,9 @@ function draw6(now){
   arc6(g,640,290,150,spin6,spin6+1.1,col,2.5);arc6(g,640,290,150,spin6+Math.PI,spin6+Math.PI+1.1,col,2.5);
   t6(g,shown,640,284,96,over?red:t.fg,NF);t6(g,'km/h',640,352,17,t.ac,NF);
   function dial(x,p,num,unit,label,c){for(i=0;i<36;i++){a=a0+span*i/35;line6(g,[x+Math.cos(a)*92,300+Math.sin(a)*92,x+Math.cos(a)*108,300+Math.sin(a)*108],i/35<=p&&p>0?c:'rgba(111,174,152,.2)',4)}t6(g,num,x,292,40,t.fg,NF);t6(g,unit,x,330,18,t.mu,AR);t6(g,label,x,458,21,t.fg,ARB)}
-  dial(1068,ev?ev.pct:0,evN,'كم',evL,ev&&ev.pct<.2?red:t.ac);
+  if(ev)dial(1068,ev.pct,evN,'كم',evL,ev.pct<.2?red:t.ac);
   dial(212,Math.min(1,top6/CARSPEC.vmax),top6,'كم/س','أعلى سرعة',t.ac);
-  row(80,344,520,'الرحلة',km,'كم');row(936,1200,520,fuel6[0],fuel6[1],fuel6[2]);
+  row(80,344,520,'الرحلة',km,'كم');row(936,1200,ev?520:300,fuel6[0],fuel6[1],fuel6[2]);
   gears(556,34,56,21);
   t6(g,clock6,1200,42,27,t.fg,NF,'right');t6(g,date6,1066,43,19,t.mu,AR,'right');
   t6(g,wx6,80,42,32,t.fg,ARB,'left');t6(g,WX[wx.kind]||'',160,43,19,t.mu,AR,'left');

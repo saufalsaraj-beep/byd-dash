@@ -85,7 +85,7 @@ fuel=function(){
  function odo(k){if(k>S.odo)S.odo=k}
  function done(msg){save();fuel();remind();if(msg)toast(msg)}
  $('fa').onclick=function(){var l=+$('fl').value||0,p=+$('fp').value||0,k=+$('fk').value||0;if(!l&&!p&&!k)return toast('اكتب اللترات أو المبلغ');S.fuels.push({t:Date.now(),l:l,p:p,km:k});odo(k);done('انحفظت')};
- $('ca').onclick=function(){var a=+$('c1').value||0,b=+$('c2').value||0,k=+$('ck').value||0;if(b<=a||b>100||a<0)return toast('اكتب نسبة الشحن من وإلى');var kwh=(b-a)/100*BAT/.9;S.charges.push({t:Date.now(),kwh:kwh,cost:kwh*S.kwh,km:k});odo(k);done(S.kwh?'انحفظت':'انحفظت، بس حدد سعر الكيلوواط')};
+ $('ca').onclick=function(){var a=+$('c1').value||0,b=+$('c2').value||0,k=+$('ck').value||0;if(b<=a||b>100||a<0)return toast('اكتب نسبة الشحن من وإلى');var kwh=(b-a)/100*BAT/.9;S.charges.push({t:Date.now(),kwh:kwh,cost:kwh*S.kwh,km:k,to:b});odo(k);done(S.kwh?'انحفظت':'انحفظت، بس حدد سعر الكيلوواط')};
  $('ks').onclick=function(){S.kwh=+$('kp').value||0;done('انحفظ السعر')};
  Array.prototype.forEach.call($('b_fuel').querySelectorAll('[data-x]'),function(b){b.onclick=function(){var t=+b.getAttribute('data-x');function keep(x){return x.t!==t}S.fuels=S.fuels.filter(keep);S.charges=S.charges.filter(keep);done()}});
 };
